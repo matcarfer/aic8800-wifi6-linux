@@ -64,11 +64,10 @@ Qué revisar después de una versión grande de Omarchy, o cuando alguien report
 Siempre en este orden, en los dos README y en `.github/FUNDING.yml`:
 
 1. Cafecito: https://cafecito.app/matcarfer
-2. Matecito: https://www.matecito.co/matcarfer
-3. Mercado Pago: https://link.mercadopago.com.ar/matcarfer
-4. Ko-fi: https://ko-fi.com/matcarfer
-5. Patreon: https://www.patreon.com/matcarfer
-6. GitHub Sponsors: https://github.com/sponsors/matcarfer
+2. Mercado Pago: https://link.mercadopago.com.ar/matcarfer
+3. Ko-fi: https://ko-fi.com/matcarfer
+4. Patreon: https://www.patreon.com/matcarfer
+5. GitHub Sponsors: https://github.com/sponsors/matcarfer
 
 ## PRs a upstream desde este repo
 

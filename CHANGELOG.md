@@ -5,7 +5,7 @@
 ## [1.1.0] — 2026-11-26
 - Project made for the community: architecture and maintenance guides, credits, AGENTS.md for AI assistants, code of conduct, issue forms and PR template (English and Spanish).
 - README in Spanish by default (`README.md`) and English in `README.en.md`. License summary in Spanish (`LICENSE`) and the official GPL text in `LICENSE.en`.
-- Donation links in a fixed order: Cafecito, Matecito, Mercado Pago, Ko-fi (new), Patreon.
+- Donation links in a fixed order: Cafecito, Mercado Pago, Ko-fi (new), Patreon.
 - Installer: stall watchdog (stops after 45 minutes without progress, never waits forever), clear message on immutable systems (Silverblue/Bazzite), `--version`, adapter IDs in one table taken from the upstream driver, more Wi-Fi-mode IDs (Tenda U11/U2, TX1U Nano, TP-Link/Mercury, `368b:*`).
 - Tests: `tests/test_install.py` with a fake sysfs (detection, interface, Bluetooth, `chip_mcu_id`, Limine shim, translations).
 - CI: shellcheck and tests on every push; weekly build of the pinned driver against the latest Omarchy, Arch, Ubuntu and Fedora kernels (opens an issue if it breaks); weekly upstream watcher.

@@ -3,178 +3,178 @@
 <h1 align="center">aic8800-wifi6-linux</h1>
 
 <p align="center">
-  <b>Español</b> · <a href="README.en.md">English</a><br><br>
+  <b>English</b> · <a href="README.es.md">Español</a><br><br>
   <a href="https://cafecito.app/matcarfer">☕ Cafecito</a> · <a href="https://link.mercadopago.com.ar/matcarfer">💙 Mercado Pago</a> · <a href="https://ko-fi.com/matcarfer">☕ Ko-fi</a> · <a href="https://www.patreon.com/matcarfer">❤ Patreon</a> · <a href="https://github.com/sponsors/matcarfer">💖 GitHub Sponsors</a>
 </p>
 
-<p align="center"><b>Hacé andar en Linux la placa USB WiFi 6 + Bluetooth que "aparece como pendrive", con un solo comando.</b></p>
+<p align="center"><b>Get the Wi-Fi 6 + Bluetooth USB adapter that "shows up as a USB drive" working on Linux, with one command.</b></p>
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/matcarfer/aic8800-wifi6-linux/main/install.sh | bash
 ```
 
-Te pide tu contraseña, compila el driver (3 a 6 minutos) y termina así:
+It asks for your password, builds the driver (3–6 minutes), and ends like this:
 
 ```
-==> Buscando la placa...
-  Está en modo pendrive (1111:1111). Cambiando a modo WiFi...
-  ✓ Placa en modo WiFi (a69c:8d81)
-  ✓ WiFi: wlan0 ve 31 redes
+==> Looking for the adapter...
+  It is in USB-drive mode (1111:1111). Switching to Wi-Fi mode...
+  ✓ Adapter in Wi-Fi mode (a69c:8d81)
+  ✓ Wi-Fi: wlan0 sees 31 networks
   ✓ Bluetooth: hci1
 
-Listo. La placa se activa sola cada vez que la enchufes.
+Done. The adapter activates by itself every time you plug it in.
 ```
 
-No hace falta desenchufar nada. Con cada kernel nuevo, el driver se recompila solo.
+No unplugging needed. The driver rebuilds itself on every new kernel.
 
 ---
 
-## ¿Es mi placa?
+## Is this my adapter?
 
-Seguramente sí, si al enchufarla en Linux **no aparece ninguna red nueva** pero sí **un pendrive o CD llamado "WiFi Driver"** con un `Wifi6_install.exe` adentro.
+Most likely, if when you plug it into Linux **no new network shows up**, but **a USB drive or CD called "WiFi Driver"** does, with a `Wifi6_install.exe` inside.
 
-Para estar seguro, corré `lsusb`:
+To be sure, run `lsusb`:
 
-| `lsusb` muestra | Qué es |
+| `lsusb` shows | What it is |
 |---|---|
-| `1111:1111 Pandora International Ltd. 88M80` | AIC8800D80 en modo pendrive (genéricas "WIFI6", Lukton, AX900…) |
-| `a69c:5721` … `a69c:5732` | AIC8800 en modo pendrive (Tenda, UGREEN, Cudy, BrosTrend…) |
-| `a69c:8d80`, `a69c:8d81`, `368b:8d81`, … | La misma placa, ya en modo WiFi |
+| `1111:1111 Pandora International Ltd. 88M80` | AIC8800D80 in USB-drive mode (generic "WIFI6", Lukton, AX900…) |
+| `a69c:5721` … `a69c:5732` | AIC8800 in USB-drive mode (Tenda, UGREEN, Cudy, BrosTrend…) |
+| `a69c:8d80`, `a69c:8d81`, `368b:8d81`, … | The same adapter, already in Wi-Fi mode |
 
-Se venden como **AX300, AX900, AX1800 o "WiFi 6 + Bluetooth 5.x"**: Tenda U11, UGREEN AX900, BrosTrend AX300/AX900, TP-Link TX1U Nano y muchas genéricas de Mercado Libre, AliExpress y Amazon. La lista completa de IDs está en [`install.sh`](install.sh) (`STORAGE_IDS` y `WIFI_IDS`).
+Sold as **AX300, AX900, AX1800 or "WiFi 6 + Bluetooth 5.x"**: Tenda U11, UGREEN AX900, BrosTrend AX300/AX900, TP-Link TX1U Nano, and many generic adapters from AliExpress and Amazon. The full ID list is in [`install.sh`](install.sh) (`STORAGE_IDS` and `WIFI_IDS`).
 
-## ¿Por qué no anda sola?
+## Why doesn't it just work?
 
 <details>
-<summary>La explicación corta (abrir)</summary>
+<summary>The short explanation (open)</summary>
 
-1. **Se hace pasar por pendrive.** Para que en Windows instales el driver sin CD, la placa arranca disfrazada de pendrive con el instalador `.exe`. Para que pase a ser placa WiFi hay que mandarle un comando especial: dos mensajes SCSI de AIC que terminan en `F3` y `F2`. Linux no los conoce.
-2. **Linux no trae el driver.** El chip AIC8800 no está en el kernel oficial. Hay que compilar el driver, cargar el firmware del chip y volver a compilarlo con cada kernel nuevo.
-3. **El Bluetooth necesita el firmware cargado** para aparecer. Después lo maneja el `btusb` normal de Linux.
+1. **It pretends to be a USB drive.** So that Windows users can install the driver without a CD, the adapter boots disguised as a drive holding the `.exe` installer. To become a Wi-Fi adapter it needs a special command: two AIC SCSI messages ending in `F3` and `F2`. Linux doesn't know them.
+2. **Linux doesn't ship the driver.** The AIC8800 chip is not in the mainline kernel. The driver must be built, the chip firmware loaded, and the driver rebuilt for every new kernel.
+3. **Bluetooth needs the firmware loaded** before it shows up. After that, Linux's standard `btusb` handles it.
 
-Este repo resuelve las tres cosas con un comando. El detalle técnico está en [docs/ARCHITECTURE.es.md](docs/ARCHITECTURE.es.md).
+This repo solves all three with one command. Technical details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 </details>
 
-## Cómo funciona
+## How it works
 
 ```mermaid
 flowchart LR
-    A["curl … | bash"] --> B["Descarga el driver<br/>(commit probado)"]
-    B --> C["Compila con DKMS<br/>+ firmware + regla udev"]
-    C --> D{"¿La placa está<br/>como pendrive?"}
-    D -- sí --> E["usb_modeswitch<br/>F3 → F2"]
+    A["curl … | bash"] --> B["Download the driver<br/>(tested commit)"]
+    B --> C["Build with DKMS<br/>+ firmware + udev rule"]
+    C --> D{"Adapter in<br/>USB-drive mode?"}
+    D -- yes --> E["usb_modeswitch<br/>F3 → F2"]
     D -- no --> F
-    E --> F["Carga el firmware<br/>(chip_mcu_id)"]
-    F -- "MCU1" --> G["Reinstala con<br/>legacy-mcu1"] --> H
-    F -- "MCU0" --> H["Prueba: ¿escanea redes?<br/>¿aparece el Bluetooth?"]
+    E --> F["Firmware loads<br/>(chip_mcu_id)"]
+    F -- "MCU1" --> G["Reinstall from<br/>legacy-mcu1"] --> H
+    F -- "MCU0" --> H["Check: does it scan?<br/>does Bluetooth appear?"]
 ```
 
-El driver es el de [shenmintao/aic8800d80](https://github.com/shenmintao/aic8800d80), que adapta a kernels nuevos el driver de Tenda/AICSemi. **Este repo no lo modifica**: lo descarga en una versión probada con placa real y le agrega lo que faltaba para que sea fácil.
+The driver is [shenmintao/aic8800d80](https://github.com/shenmintao/aic8800d80), which ports the Tenda/AICSemi driver to new kernels. **This repo does not modify it**. It downloads a version tested on real hardware and adds what was missing to make it easy:
 
-| | Con el driver a mano | Con este repo |
+| | Driver by hand | With this repo |
 |---|---|---|
-| Pasos | clonar, `chmod`, `sudo`, desenchufar y enchufar | un comando |
-| Omarchy / Limine | se queda en una pregunta oculta y parece colgado | resuelto, y nunca espera para siempre |
-| Pendrive → WiFi | "desenchufá y volvé a enchufar" | lo hace solo |
-| Rama `main` o `legacy-mcu1` | elegís vos sin saber cuál | lee `chip_mcu_id` y elige |
-| Al final | "módulo cargado" | prueba que el WiFi vea redes y que el Bluetooth aparezca |
-| Salida | unas 150 líneas en inglés | 6 líneas, en castellano o en inglés |
+| Steps | clone, `chmod`, `sudo`, unplug and replug | one command |
+| Omarchy / Limine | stops at a hidden prompt and looks frozen | handled, and it never waits forever |
+| USB drive → Wi-Fi | "unplug it and plug it back in" | done for you |
+| `main` or `legacy-mcu1` branch | you guess | reads `chip_mcu_id` and picks |
+| At the end | "module loaded" | checks that Wi-Fi sees networks and Bluetooth shows up |
+| Output | about 150 lines | 6 lines, English or Spanish |
 
-## Distros probadas
+## Tested distros
 
-| Distro | Kernel | WiFi | Bluetooth | Placa | Fecha |
+| Distro | Kernel | Wi-Fi | Bluetooth | Adapter | Date |
 |---|---|---|---|---|---|
-| Omarchy (Arch) | 7.2.15 | ✓ 2.4 + 5 GHz | ✓ | genérica "WIFI6" `1111:1111` 88M80 | 2026-11-26 |
+| Omarchy (Arch) | 7.2.15 | ✓ 2.4 + 5 GHz | ✓ | generic "WIFI6" `1111:1111` 88M80 | 2026-11-26 |
 
-Además, una CI semanal **compila el driver** contra el último kernel de Omarchy, Arch, Ubuntu y Fedora. Si algún kernel nuevo lo rompe, nos enteramos antes que vos.
+On top of that, a weekly CI job **builds the driver** against the latest Omarchy, Arch, Ubuntu and Fedora kernels. If a new kernel breaks it, we find out before you do.
 
-**¿Lo probaste en otra distro o con otra placa?** [Contalo acá](../../issues/new?template=works.yml) (1 minuto) y la sumamos a la tabla.
+**Tried it on another distro or adapter?** [Tell us here](../../issues/new?template=works.yml) (1 minute) and we'll add it to the table.
 
-En la comunidad de Omarchy: [post en Show and tell](https://github.com/omacom/omarchy/discussions/20296).
+In the Omarchy community: [Show and tell post](https://github.com/omacom/omarchy/discussions/20296).
 
-## Requisitos
+## Requirements
 
-- **Internet durante la instalación:** el WiFi de la notebook, cable o el celular compartiendo internet por USB.
-- **Secure Boot desactivado.** Si está activado, el instalador te avisa y te explica qué hacer.
-- Una distro con `apt`, `dnf`, `pacman` o `zypper`: Ubuntu, Debian, Mint, Pop!_OS, Fedora, Arch, Omarchy, CachyOS, Manjaro, EndeavourOS, openSUSE…
+- **Internet during install:** built-in Wi-Fi, cable, or USB tethering from your phone.
+- **Secure Boot disabled.** If it is enabled, the installer warns you and explains what to do.
+- A distro with `apt`, `dnf`, `pacman` or `zypper`: Ubuntu, Debian, Mint, Pop!_OS, Fedora, Arch, Omarchy, CachyOS, Manjaro, EndeavourOS, openSUSE…
 
-Los headers del kernel, `dkms` y `usb_modeswitch` se instalan solos.
+Kernel headers, `dkms` and `usb_modeswitch` are installed for you.
 
-## Desinstalar
+## Uninstall
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/matcarfer/aic8800-wifi6-linux/main/uninstall.sh | bash
 ```
 
-## Si algo falla
+## If something fails
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/matcarfer/aic8800-wifi6-linux/main/diagnose.sh | sudo bash
 ```
 
-Genera `aic8800-diagnose.txt`. Solo lee, no cambia nada y tapa las MAC. [Abrí un issue](../../issues/new?template=error.yml) y adjuntalo.
+This writes `aic8800-diagnose.txt`. It only reads, changes nothing, and hides MAC addresses. [Open an issue](../../issues/new?template=error.yml) and attach it.
 
 <details>
-<summary>Problemas comunes (abrir)</summary>
+<summary>Common issues (open)</summary>
 
-- **"No cambió de modo":** desenchufala, esperá 3 segundos y volvé a enchufarla. Algunos hubs USB cortan la corriente durante el cambio. Probá en un puerto directo de la computadora.
-- **Anda después de reenchufar, pero no al arrancar:** reiniciá una vez. El initramfs ya incluye el firmware.
-- **No aparece el Bluetooth:** algunas placas son solo WiFi.
-- **Se corta o anda lento una vez instalada:** eso es del driver; reportalo en [shenmintao/aic8800d80](https://github.com/shenmintao/aic8800d80/issues).
-- **Log completo:** `/var/log/aic8800-wifi6-linux.log`.
+- **"It did not switch":** unplug it, wait 3 seconds, and plug it back in. Some USB hubs cut power during the switch. Try a port directly on the computer.
+- **Works after replug but not at boot:** reboot once; the initramfs already includes the firmware.
+- **No Bluetooth:** some adapters are Wi-Fi only.
+- **Drops or slow speed once installed:** that is the driver; report it at [shenmintao/aic8800d80](https://github.com/shenmintao/aic8800d80/issues).
+- **Full log:** `/var/log/aic8800-wifi6-linux.log`.
 </details>
 
-## Preguntas frecuentes
+## FAQ
 
 <details>
-<summary>¿Es seguro <code>curl … | bash</code>?</summary>
+<summary>Is <code>curl … | bash</code> safe?</summary>
 
-Es tan seguro como el código que corre, y es corto: leelo antes en [`install.sh`](install.sh). El script no ejecuta nada hasta haberse descargado entero. El driver se baja en un **commit fijo** que probamos con una placa real, no "lo último que haya". Si preferís, cloná el repo y corré `./install.sh`.
-</details>
-
-<details>
-<summary>¿Qué cambia en mi sistema?</summary>
-
-- Driver en DKMS (`aic8800/1.0.0`) y código fuente en `/usr/local/src/aic8800-wifi6-linux`.
-- Firmware en `/lib/firmware/aic8800*`.
-- Regla udev `/etc/udev/rules.d/aic.rules` y `/etc/usb_modeswitch.d/1111:1111`.
-- Paquetes: `dkms`, headers del kernel, `usb_modeswitch`.
-- Regenera el initramfs.
-
-`uninstall.sh` saca todo eso, salvo los paquetes.
+It is as safe as the code it runs, and that code is short: read [`install.sh`](install.sh) first. The script runs nothing until it has been downloaded completely. The driver is fetched at a **pinned commit** tested on a real adapter, not "whatever is latest". If you prefer, clone the repo and run `./install.sh`.
 </details>
 
 <details>
-<summary>¿Se rompe cuando actualizo el kernel u Omarchy?</summary>
+<summary>What does it change on my system?</summary>
 
-DKMS recompila el driver solo con cada kernel nuevo. Una CI revisa todas las semanas que el driver compile con los kernels más nuevos, incluido `linux-omarchy`, y otra avisa cuando upstream publica cambios. Si Omarchy cambia cómo arma el arranque, el instalador detecta `limine-mkinitcpio`; si no lo encuentra, usa `mkinitcpio` normal. Además nunca espera una respuesta oculta: si algo se traba 45 minutos, corta y te avisa.
+- Driver in DKMS (`aic8800/1.0.0`) and source in `/usr/local/src/aic8800-wifi6-linux`.
+- Firmware in `/lib/firmware/aic8800*`.
+- udev rule `/etc/udev/rules.d/aic.rules` and `/etc/usb_modeswitch.d/1111:1111`.
+- Packages: `dkms`, kernel headers, `usb_modeswitch`.
+- Regenerates the initramfs.
+
+`uninstall.sh` removes all of that except the packages.
 </details>
 
 <details>
-<summary>¿Raspberry Pi, ARM, Bazzite, Silverblue?</summary>
+<summary>Will it break when I update the kernel or Omarchy?</summary>
 
-- **ARM (Raspberry Pi, Orange Pi…):** debería andar, porque el driver compila en ARM. Todavía no lo probamos.
-- **Bazzite / Fedora Silverblue (sistemas inmutables):** este método no sirve. Mirá la [guía de upstream para Bazzite](https://github.com/shenmintao/aic8800d80/tree/main/bazzite).
+DKMS rebuilds the driver for every new kernel. A CI job checks every week that the driver builds with the newest kernels, `linux-omarchy` included, and another one flags new upstream changes. If Omarchy changes how it builds boot images, the installer detects `limine-mkinitcpio` and otherwise falls back to plain `mkinitcpio`. It also never waits on a hidden question: if something stalls for 45 minutes, it stops and tells you.
 </details>
 
-## Colaborar
+<details>
+<summary>Raspberry Pi, ARM, Bazzite, Silverblue?</summary>
 
-Toda ayuda suma, también la de asistentes de IA:
+- **ARM (Raspberry Pi, Orange Pi…):** it should work, since the driver builds on ARM. Not tested yet.
+- **Bazzite / Fedora Silverblue (immutable systems):** this method does not work. See [upstream's Bazzite guide](https://github.com/shenmintao/aic8800d80/tree/main/bazzite).
+</details>
 
-- **Probarlo** en tu distro y [contarlo](../../issues/new?template=works.yml).
-- **Sumar una placa nueva:** [plantilla](../../issues/new?template=new-adapter.yml) o PR con el ID ([cómo](docs/MAINTAINING.es.md#sumar-una-placa)).
-- **Código y docs:** [CONTRIBUTING.es.md](CONTRIBUTING.es.md) · [docs/ARCHITECTURE.es.md](docs/ARCHITECTURE.es.md) · [docs/MAINTAINING.es.md](docs/MAINTAINING.es.md).
-- **Asistentes de IA (Claude, Codex, Copilot…):** empiecen por [AGENTS.md](AGENTS.md).
+## Contributing
 
-Seguimos el [código de conducta](CODE_OF_CONDUCT.es.md).
+All help counts, including from AI assistants:
 
-## Créditos
+- **Test it** on your distro and [report it](../../issues/new?template=works.yml).
+- **Add a new adapter:** [template](../../issues/new?template=new-adapter.yml) or a PR with its ID ([how](docs/MAINTAINING.md#adding-an-adapter)).
+- **Code and docs:** [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/MAINTAINING.md](docs/MAINTAINING.md).
+- **AI assistants (Claude, Codex, Copilot…):** start with [AGENTS.md](AGENTS.md).
 
-Este instalador es una capa fina sobre el trabajo de mucha gente: **[shenmintao](https://github.com/shenmintao/aic8800d80)** (el driver para kernels nuevos), **[Radxa](https://github.com/radxa-pkg/aic8800)**, **AICSemi** y **Tenda** (el driver original), **[a5a5aa555oo](https://github.com/radxa-pkg/aic8800/issues/68)** (descubrió los comandos `F3`/`F2` del modo pendrive), y otros. Lista completa en [CREDITS.es.md](CREDITS.es.md).
+We follow a [code of conduct](CODE_OF_CONDUCT.md).
+
+## Credits
+
+This installer is a thin layer on top of the work of many people: **[shenmintao](https://github.com/shenmintao/aic8800d80)** (the driver for new kernels), **[Radxa](https://github.com/radxa-pkg/aic8800)**, **AICSemi** and **Tenda** (the original driver), **[a5a5aa555oo](https://github.com/radxa-pkg/aic8800/issues/68)** (found the `F3`/`F2` USB-drive commands), and others. Full list in [CREDITS.md](CREDITS.md).
 
 ---
 
 <sub>
-Instalador: <a href="LICENSE">GPL-3.0-or-later</a> (<a href="LICENSE.en">texto oficial</a>), por matcarfer y colaboradores. El driver que se descarga es GPL-2.0 de sus autores.<br>
-Todo se ofrece tal cual, sin garantía; usalo bajo tu responsabilidad. Las donaciones son voluntarias.
+Installer: <a href="LICENSE.en">GPL-3.0-or-later</a> (<a href="LICENSE">resumen en castellano</a>), by matcarfer and contributors. The downloaded driver is GPL-2.0 by its authors.<br>
+Everything is provided as is, without warranty; use at your own risk. Donations are voluntary.
 </sub>

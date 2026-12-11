@@ -26,7 +26,7 @@ All three must pass. CI runs the same checks.
 8. **`main "$@"` stays on the last line**, behind the `AIC_TESTING` guard. Do not add top-level code that does work.
 9. **New functions get a short comment** and, when they parse something, a test in `tests/test_install.py`. Use `$SYSFS`, never a hard-coded `/sys`, so tests can fake it.
 10. **`diagnose.sh` is read-only** and hides MAC addresses. Never add serial numbers, SSIDs, IPs or user names.
-11. **Docs in both languages:** each `X.md` has an `X.es.md` twin (READMEs are the exception: `README.md` is Spanish and `README.en.md` is English). Update both in the same change.
+11. **Docs in both languages:** each `X.md` has an `X.es.md` twin (READMEs too: `README.md` is English and `README.es.md` is Spanish). Update both in the same change.
 12. **Credits:** when you use someone's finding, fix or code, add them to `CREDITS.md` and `CREDITS.es.md`.
 13. **Header** in every script: `Copyright (C) 2026 matcarfer and contributors` and `SPDX-License-Identifier: GPL-3.0-or-later`.
 14. **Donation links**, when they appear: Cafecito, Mercado Pago, Ko-fi, Patreon, GitHub Sponsors, in that order (docs/MAINTAINING.md).

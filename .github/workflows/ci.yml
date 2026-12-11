@@ -22,5 +22,5 @@ jobs:
           for f in AGENTS CHANGELOG CODE_OF_CONDUCT CONTRIBUTING CREDITS SECURITY docs/ARCHITECTURE docs/MAINTAINING; do
             for suffix in .md .es.md; do [ -f "$f$suffix" ] || { echo "missing $f$suffix"; missing=1; }; done
           done
-          for f in README.md README.en.md LICENSE LICENSE.en; do [ -f "$f" ] || { echo "missing $f"; missing=1; }; done
+          for f in README.md README.es.md LICENSE LICENSE.en; do [ -f "$f" ] || { echo "missing $f"; missing=1; }; done
           exit $missing

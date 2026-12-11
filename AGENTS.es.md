@@ -26,7 +26,7 @@ Los tres tienen que pasar. La CI corre lo mismo.
 8. **`main "$@"` queda en la última línea**, detrás del control `AIC_TESTING`. No agregues código suelto que haga cosas.
 9. **Cada función nueva lleva un comentario corto** y, si interpreta algo, un test en `tests/test_install.py`. Usá `$SYSFS`, nunca `/sys` escrito a mano, para que los tests lo puedan simular.
 10. **`diagnose.sh` es de solo lectura** y tapa las MAC. Nunca agregues números de serie, SSID, IP ni nombres de usuario.
-11. **Documentos en los dos idiomas:** cada `X.md` tiene su gemelo `X.es.md` (los README son la excepción: `README.md` en castellano y `README.en.md` en inglés). Actualizá los dos en el mismo cambio.
+11. **Documentos en los dos idiomas:** cada `X.md` tiene su gemelo `X.es.md` (los README también: `README.md` en inglés y `README.es.md` en castellano). Actualizá los dos en el mismo cambio.
 12. **Créditos:** si usás un hallazgo, arreglo o código de alguien, sumalo a `CREDITS.md` y `CREDITS.es.md`.
 13. **Encabezado** en cada script: `Copyright (C) 2026 matcarfer and contributors` y `SPDX-License-Identifier: GPL-3.0-or-later`.
 14. **Links de donación**, donde aparezcan: Cafecito, Mercado Pago, Ko-fi, Patreon, GitHub Sponsors, en ese orden (docs/MAINTAINING.es.md).

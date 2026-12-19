@@ -85,6 +85,7 @@ The driver is [shenmintao/aic8800d80](https://github.com/shenmintao/aic8800d80),
 | Distro | Kernel | Wi-Fi | Bluetooth | Adapter | Date |
 |---|---|---|---|---|---|
 | Omarchy (Arch) | 7.2.15 | ✓ 2.4 + 5 GHz | ✓ | generic "WIFI6" `1111:1111` 88M80 | 2026-11-26 |
+| CachyOS | 7.3.9 | ✓ 2.4 + 5 GHz | ✓ | generic AX900 `1111:1111` 88M80 ([#3](../../issues/3), by Cold1203) | 2026-12-16 |
 
 On top of that, a weekly CI job **builds the driver** against the latest Omarchy, Arch, Ubuntu and Fedora kernels. If a new kernel breaks it, we find out before you do.
 

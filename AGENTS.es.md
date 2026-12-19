@@ -35,6 +35,6 @@ Los tres tienen que pasar. La CI corre lo mismo.
 
 - IDs de placas: `STORAGE_IDS` / `WIFI_IDS`, arriba de todo en `install.sh`.
 - Detección: `find_adapter()`, `aic_iface()`, `aic_hci()`, `parse_mcu_id()`.
-- Arreglo de Omarchy/Limine: `write_mkinitcpio_shim()`, más los PRs #156 y #157 a upstream.
+- Arreglo de la imagen de arranque de Omarchy (systemd-boot / Limine): `write_mkinitcpio_shim()`, más los PRs #156 y #157 a upstream.
 - Corrida de upstream, indicador de progreso y vigía: `run_upstream_quiet()`. Descarga: `install_branch()`.
 - Flujo: `main()`, paso a paso en docs/ARCHITECTURE.es.md.

@@ -84,6 +84,7 @@ The driver is [shenmintao/aic8800d80](https://github.com/shenmintao/aic8800d80),
 
 | Distro | Kernel | Wi-Fi | Bluetooth | Adapter | Date |
 |---|---|---|---|---|---|
+| Omarchy 4.6 (systemd-boot) | 7.3.8 | ✓ 2.4 + 5 GHz | ✓ | generic "WIFI6" `1111:1111` 88M80 | 2026-12-19 |
 | Omarchy (Arch) | 7.2.15 | ✓ 2.4 + 5 GHz | ✓ | generic "WIFI6" `1111:1111` 88M80 | 2026-11-26 |
 | CachyOS | 7.3.9 | ✓ 2.4 + 5 GHz | ✓ | generic AX900 `1111:1111` 88M80 ([#3](../../issues/3), by Cold1203) | 2026-12-16 |
 
@@ -148,7 +149,7 @@ It is as safe as the code it runs, and that code is short: read [`install.sh`](i
 <details>
 <summary>Will it break when I update the kernel or Omarchy?</summary>
 
-DKMS rebuilds the driver for every new kernel. A CI job checks every week that the driver builds with the newest kernels, `linux-omarchy` included, and another one flags new upstream changes. If Omarchy changes how it builds boot images, the installer detects `limine-mkinitcpio` and otherwise falls back to plain `mkinitcpio`. It also never waits on a hidden question: if something stalls for 45 minutes, it stops and tells you.
+DKMS rebuilds the driver for every new kernel. A CI job checks every week that the driver builds with the newest kernels, `linux-omarchy` included, and another one flags new upstream changes. If Omarchy changes how it builds boot images, the installer uses `omarchy-boot-rebuild` (systemd-boot or Limine), then `limine-mkinitcpio`, and otherwise falls back to plain `mkinitcpio`. It also never waits on a hidden question: if something stalls for 45 minutes, it stops and tells you.
 </details>
 
 <details>

@@ -44,7 +44,7 @@ Usually from a `new-adapter` issue that includes `lsusb` before and after.
 
 Things to check after a big Omarchy release, or when a user reports a hang or a boot problem:
 
-- [ ] Does `limine-mkinitcpio` still exist? (`command -v limine-mkinitcpio`)
+- [ ] Do `omarchy-boot-rebuild` and `omarchy-boot-backend --managed` still exist and behave the same? On older Limine installs: does `limine-mkinitcpio`?
 - [ ] Does `/usr/local/bin/mkinitcpio` still wrap with a prompt? If it changed, does the shim still avoid it?
 - [ ] Is the kernel still `linux-omarchy`, with headers `linux-omarchy-headers`? (Upstream derives the headers package from `/usr/lib/modules/$(uname -r)/pkgbase`.)
 - [ ] Is the Omarchy package repository still `https://pkgs.omarchy.org/stable/$arch`, with signing key `40DFB630FF42BCFFB047046CF0134EE680CAC571`? `kernel-build.yml` uses both.
@@ -76,4 +76,4 @@ Always in this order, in both READMEs and in `.github/FUNDING.yml`:
 | [#156](https://github.com/shenmintao/aic8800d80/pull/156) | Use `limine-mkinitcpio` on Limine UKI systems (`main`) | open |
 | [#157](https://github.com/shenmintao/aic8800d80/pull/157) | Same fix for `legacy-mcu1` | open |
 
-Once both are merged and pinned, `write_mkinitcpio_shim()` can go (keep the stall watchdog).
+These PRs do not cover Omarchy on systemd-boot. `write_mkinitcpio_shim()` can go only once upstream handles that too (keep the stall watchdog).

@@ -5,7 +5,7 @@
 # It does NOT contain the driver. It downloads https://github.com/shenmintao/aic8800d80
 # (GPL-2.0) at a pinned, hardware-tested commit, runs its installer, and adds:
 #   - one command, short bilingual output (es/en)
-#   - no hidden prompt on Omarchy / Limine (mkinitcpio shim) and a stall watchdog
+#   - right boot image rebuild on Omarchy / Limine, no hidden prompt (mkinitcpio shim) and a stall watchdog
 #   - switches the adapter from "USB drive" to Wi-Fi without unplugging it
 #   - picks the right driver branch (main / legacy-mcu1) from chip_mcu_id
 #   - checks that Wi-Fi really scans and Bluetooth really appears
@@ -19,13 +19,13 @@
 
 set -uo pipefail
 
-VERSION="1.1.0"
+VERSION="1.2.0"
 SELF_URL="https://raw.githubusercontent.com/matcarfer/aic8800-wifi6-linux/main/install.sh"
 UPSTREAM="shenmintao/aic8800d80"
 # Hardware-tested upstream commits. Change only after testing with a real
 # adapter (docs/MAINTAINING.md). CI reads these two lines.
-REF_MAIN="1a2ce4e38e678a0c0d7f6071be415ab74f488240"     # main, 2026-11-20
-REF_LEGACY="3e9b91be1da35cb4d11556288b44c1b4d04f0670"   # legacy-mcu1
+REF_MAIN="6c8b5a5059ba6d882568ef4d72cd1f8acd5b8e6b"     # main, 2026-12-18
+REF_LEGACY="7ae2a590ee892f9f440d04b10df34130ed4b0a37"   # legacy-mcu1, 2026-12-18
 PREFIX="/usr/local/src/aic8800-wifi6-linux"
 LOG="/var/log/aic8800-wifi6-linux.log"
 SYSFS="${AIC_SYSFS:-/sys}"                  # tests point this at a fake tree
@@ -38,7 +38,7 @@ STALL_MINUTES="${AIC_STALL_MINUTES:-45}"    # no log progress for this long = st
 STORAGE_IDS=("1111:1111" "a69c:57??")
 # Wi-Fi mode: every ID the upstream driver binds to (aic_load_fw + aic8800_fdrv).
 WIFI_IDS=("a69c:88??" "a69c:8d4?" "a69c:8d8?" "368b:*"
-          "2604:0013" "2604:0014" "2604:001f" "2604:0020"   # Tenda U11 / U11 Pro / U2
+          "2604:0013" "2604:0014" "2604:001f" "2604:0020" "2604:0024"   # Tenda U11 / U11 Pro / U2
           "3625:0110"                                       # Tenda TX1U Nano
           "2357:014b" "2357:014e")                          # TP-Link / Mercury
 
@@ -131,6 +131,20 @@ aic_hci() {
     return 1
 }
 
+# True if no other Wi-Fi driver uses cfg80211: it is not loaded, or only our
+# driver holds it. Then (re)installing reloads it, and a wpa_supplicant that was
+# already running can no longer use Wi-Fi until it is restarted.
+cfg80211_only_ours() {
+    local h m="$SYSFS/module/cfg80211"
+    [ -d "$m" ] || return 0
+    [ -d "$m/holders" ] || return 1     # built into the kernel: never reloaded
+    for h in "$m"/holders/*; do
+        [ -e "$h" ] || continue
+        [ "$(basename "$h")" = aic8800_fdrv ] || return 1
+    done
+    return 0
+}
+
 # Reads a kernel log on stdin, prints the last chip_mcu_id (0/1) or nothing.
 parse_mcu_id() {
     grep -ao 'chip_mcu_id *= *[0-9]' | tail -1 | grep -o '[0-9]$' || true
@@ -150,10 +164,12 @@ secure_boot_enabled() {
 }
 
 # ---------------------------------------------------------------- mkinitcpio shim
-# Omarchy/Limine: plain "mkinitcpio -P" finds no presets, and Omarchy's wrapper
+# Omarchy and Limine have no mkinitcpio presets, so "mkinitcpio -P" fails there.
+# Current Omarchy (systemd-boot, or Limine) has omarchy-boot-rebuild for this.
+# Older Omarchy with Limine: its wrapper
 # /usr/local/bin/mkinitcpio asks "run limine-mkinitcpio? [Y/n]" on stdin while
 # upstream hides the output: it looks frozen. This shim, first in PATH while
-# upstream runs, calls limine-mkinitcpio directly. Elsewhere it just passes
+# upstream runs, calls the right tool directly. Elsewhere it just passes
 # through. The real PATH is baked in so the shim never calls itself.
 # Upstream PR: https://github.com/shenmintao/aic8800d80/pull/156
 write_mkinitcpio_shim() {
@@ -161,6 +177,11 @@ write_mkinitcpio_shim() {
     cat > "$dir/mkinitcpio" <<EOF
 #!/bin/sh
 export PATH="$PATH"
+if command -v omarchy-boot-rebuild >/dev/null 2>&1; then
+    case "\$(omarchy-boot-backend --managed 2>/dev/null)" in
+        *systemd-boot*|*limine*) exec omarchy-boot-rebuild < /dev/null ;;
+    esac
+fi
 if command -v limine-mkinitcpio >/dev/null 2>&1; then exec limine-mkinitcpio < /dev/null; fi
 exec "${AIC_MKINITCPIO:-/usr/bin/mkinitcpio}" "\$@" < /dev/null
 EOF
@@ -228,6 +249,9 @@ install_branch() {
         die "$(t 'La instalación del driver falló.' 'Driver installation failed.')"
     fi
     grep -aq 'DKMS module registered' "$LOG" && ok "$(t 'Driver instalado con DKMS (se recompila solo con cada kernel nuevo)' 'Driver installed with DKMS (rebuilds itself on every new kernel)')"
+    if grep -aqE '(mkinitcpio|dracut|update-initramfs) failed; firmware' "$LOG"; then
+        warn "$(t 'No se pudo regenerar la imagen de arranque. Si la placa no anda al prender la PC, desenchufala y volvé a enchufarla.' 'The boot image could not be rebuilt. If the adapter does not work at boot, unplug it and plug it back in.')"
+    fi
 }
 
 # Re-enumerate a USB device without unplugging it.
@@ -286,6 +310,9 @@ main() {
         warn "$(t 'Secure Boot está ACTIVADO: el driver no va a cargar hasta que lo desactives en la BIOS o firmes el módulo. El instalador te va a preguntar.' 'Secure Boot is ENABLED: the driver will not load until you disable it in the firmware or sign the module. The installer will ask you.')"
     fi
 
+    local restart_supplicant=0
+    cfg80211_only_ours && restart_supplicant=1
+
     install_branch "$BRANCH"
 
     step "$(t 'Buscando la placa...' 'Looking for the adapter...')"
@@ -331,6 +358,11 @@ main() {
     fi
 
     [ -n "$iface" ] || die "$(t 'El driver no creó la interfaz WiFi. Corré ./diagnose.sh y abrí un issue con el resultado.' 'The driver did not create a Wi-Fi interface. Run ./diagnose.sh and open an issue with its output.')"
+
+    # See cfg80211_only_ours. try-restart does nothing if the service is not running.
+    if [ "$restart_supplicant" = 1 ] && command -v systemctl >/dev/null; then
+        timeout 30 systemctl try-restart wpa_supplicant.service >> "$LOG" 2>&1 || true
+    fi
 
     # Real check: can it see networks?
     ip link set "$iface" up 2>/dev/null || true

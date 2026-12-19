@@ -35,6 +35,6 @@ All three must pass. CI runs the same checks.
 
 - Adapter IDs: `STORAGE_IDS` / `WIFI_IDS` at the top of `install.sh`.
 - Detection: `find_adapter()`, `aic_iface()`, `aic_hci()`, `parse_mcu_id()`.
-- Omarchy/Limine fix: `write_mkinitcpio_shim()`, plus upstream PRs #156 and #157.
+- Omarchy boot image fix (systemd-boot / Limine): `write_mkinitcpio_shim()`, plus upstream PRs #156 and #157.
 - Upstream run, spinner and watchdog: `run_upstream_quiet()`. Download: `install_branch()`.
 - Flow: `main()`, step by step in docs/ARCHITECTURE.md.

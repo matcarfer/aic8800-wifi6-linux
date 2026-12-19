@@ -63,10 +63,13 @@ enchufar ──► 1111:1111 "88M80"  (almacenamiento USB, disco "WiFi Driver" c
 
 ## El arreglo de Omarchy / Limine
 
+Desde diciembre de 2026 Omarchy arranca con systemd-boot. Sigue sin presets de mkinitcpio, así que `mkinitcpio -P` falla con `No presets found`; la herramienta correcta es `omarchy-boot-rebuild`, que también cubre Limine.
+
 En sistemas con UKI de Limine (Omarchy, algunas instalaciones de CachyOS), `mkinitcpio -P` no encuentra presets. Omarchy además trae `/usr/local/bin/mkinitcpio`, que entonces pregunta `Would you like to run 'limine-mkinitcpio' now? [Y/n]`. Upstream oculta esa salida, así que la instalación parecía colgada. Pasó en la primera prueba, durante 20 minutos.
 
 `write_mkinitcpio_shim()` pone un `mkinitcpio` primero en el `PATH` mientras corre upstream:
-- si existe `limine-mkinitcpio`, ejecuta ese con stdin desde `/dev/null`;
+- si existe `omarchy-boot-rebuild` y `omarchy-boot-backend --managed` indica systemd-boot o Limine, ejecuta ese;
+- si no, y existe `limine-mkinitcpio`, ejecuta ese con stdin desde `/dev/null`;
 - si no, pasa la llamada al `/usr/bin/mkinitcpio` normal;
 - el `PATH` original queda escrito dentro del shim, así que nunca puede llamarse a sí mismo.
 
@@ -88,7 +91,7 @@ El mismo arreglo se mandó a upstream: [#156](https://github.com/shenmintao/aic8
 | Si cambia… | …se rompe | Dónde mirar |
 |---|---|---|
 | Una API nueva del kernel | la compilación del driver (la CI `kernel-build` abre un issue) | reportar o arreglar en upstream y subir `REF_*` |
-| Omarchy deja Limine o renombra `limine-mkinitcpio` | el paso del initramfs | `write_mkinitcpio_shim()` |
+| Omarchy renombra `omarchy-boot-rebuild` u `omarchy-boot-backend` | el paso del initramfs | `write_mkinitcpio_shim()` |
 | Upstream renombra `install.sh` o sus mensajes `==>` / `DKMS module registered` | el indicador de progreso y la línea ✓ | `run_upstream_quiet()`, `install_branch()` |
 | Upstream cambia la línea `chip_mcu_id` del log | la elección automática de rama | `parse_mcu_id()` y su test |
 | Un ID de placa nuevo | la detección | `STORAGE_IDS` / `WIFI_IDS` ([MAINTAINING.es.md](MAINTAINING.es.md#sumar-una-placa)) |

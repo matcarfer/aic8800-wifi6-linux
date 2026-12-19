@@ -6,6 +6,7 @@
 - Omarchy with systemd-boot: the boot image is now rebuilt with `omarchy-boot-rebuild`. Plain `mkinitcpio -P` fails there because there are no presets. Limine still works.
 - The installer now warns on screen if the boot image could not be rebuilt.
 - Driver updated: `main` @ `6c8b5a5`, `legacy-mcu1` @ `7ae2a59` (2026-12-18). Firmware loading fixed for Linux 7.3, and no more runaway memory use when the firmware upload fails.
+- Reinstalling without a reboot: Wi-Fi could stay "unavailable" because `wpa_supplicant` kept using the unloaded Wi-Fi module. The installer now restarts that service when no other Wi-Fi adapter is in use.
 - New adapter ID: Tenda U11 Pro, new revision (`2604:0024`).
 
 ## [1.1.0] — 2026-11-26

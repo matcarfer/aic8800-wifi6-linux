@@ -149,6 +149,20 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.bash(f"aic_iface {path}").returncode, 1)
         self.assertEqual(self.bash(f"aic_hci {path}").returncode, 1)
 
+    # ---------------------------------------------------------- cfg80211 users
+    def test_cfg80211_only_ours(self):
+        module = self.sys.root / "module/cfg80211"
+        check = lambda: self.bash("cfg80211_only_ours").returncode
+        self.assertEqual(check(), 0, "not loaded")
+        module.mkdir(parents=True)
+        self.assertEqual(check(), 1, "built in")
+        (module / "holders").mkdir()
+        self.assertEqual(check(), 0, "loaded, unused")
+        (module / "holders/aic8800_fdrv").mkdir()
+        self.assertEqual(check(), 0, "only our driver")
+        (module / "holders/mac80211").mkdir()
+        self.assertEqual(check(), 1, "another Wi-Fi driver")
+
     # ---------------------------------------------------------- chip_mcu_id
     def test_parse_mcu_id(self):
         cases = {

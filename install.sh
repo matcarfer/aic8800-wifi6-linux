@@ -131,6 +131,20 @@ aic_hci() {
     return 1
 }
 
+# True if no other Wi-Fi driver uses cfg80211: it is not loaded, or only our
+# driver holds it. Then (re)installing reloads it, and a wpa_supplicant that was
+# already running can no longer use Wi-Fi until it is restarted.
+cfg80211_only_ours() {
+    local h m="$SYSFS/module/cfg80211"
+    [ -d "$m" ] || return 0
+    [ -d "$m/holders" ] || return 1     # built into the kernel: never reloaded
+    for h in "$m"/holders/*; do
+        [ -e "$h" ] || continue
+        [ "$(basename "$h")" = aic8800_fdrv ] || return 1
+    done
+    return 0
+}
+
 # Reads a kernel log on stdin, prints the last chip_mcu_id (0/1) or nothing.
 parse_mcu_id() {
     grep -ao 'chip_mcu_id *= *[0-9]' | tail -1 | grep -o '[0-9]$' || true
@@ -296,6 +310,9 @@ main() {
         warn "$(t 'Secure Boot está ACTIVADO: el driver no va a cargar hasta que lo desactives en la BIOS o firmes el módulo. El instalador te va a preguntar.' 'Secure Boot is ENABLED: the driver will not load until you disable it in the firmware or sign the module. The installer will ask you.')"
     fi
 
+    local restart_supplicant=0
+    cfg80211_only_ours && restart_supplicant=1
+
     install_branch "$BRANCH"
 
     step "$(t 'Buscando la placa...' 'Looking for the adapter...')"
@@ -341,6 +358,11 @@ main() {
     fi
 
     [ -n "$iface" ] || die "$(t 'El driver no creó la interfaz WiFi. Corré ./diagnose.sh y abrí un issue con el resultado.' 'The driver did not create a Wi-Fi interface. Run ./diagnose.sh and open an issue with its output.')"
+
+    # See cfg80211_only_ours. try-restart does nothing if the service is not running.
+    if [ "$restart_supplicant" = 1 ] && command -v systemctl >/dev/null; then
+        timeout 30 systemctl try-restart wpa_supplicant.service >> "$LOG" 2>&1 || true
+    fi
 
     # Real check: can it see networks?
     ip link set "$iface" up 2>/dev/null || true

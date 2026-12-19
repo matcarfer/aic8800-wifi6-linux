@@ -2,12 +2,13 @@
 
 [English](CHANGELOG.md) · **Español**
 
-## [1.2.0] — 2026-12-18
+## [1.2.0] — 2026-12-19
 - Omarchy con systemd-boot: la imagen de arranque ahora se regenera con `omarchy-boot-rebuild`. `mkinitcpio -P` falla ahí porque no hay presets. Limine sigue andando.
 - El instalador ahora avisa en pantalla si no pudo regenerar la imagen de arranque.
 - Driver actualizado: `main` en `6c8b5a5` y `legacy-mcu1` en `7ae2a59` (2026-12-18). Arregla la carga de firmware en Linux 7.3 y el consumo descontrolado de memoria cuando falla esa carga.
 - Reinstalar sin reiniciar: el WiFi podía quedar "no disponible" porque `wpa_supplicant` seguía usando el módulo WiFi descargado. El instalador ahora reinicia ese servicio si no hay otra placa WiFi en uso.
 - ID nuevo: Tenda U11 Pro, revisión nueva (`2604:0024`).
+- Probado: Omarchy 4.6 con systemd-boot, kernel 7.3.8, placa genérica "WIFI6" 88M80 (instalar, reiniciar, desinstalar y reinstalar). `legacy-mcu1` solo se compiló, no se probó con una placa.
 
 ## [1.1.0] — 2026-11-26
 - Proyecto pensado para la comunidad: guías de arquitectura y mantenimiento, créditos, AGENTS.md para asistentes de IA, código de conducta, formularios de issues y plantilla de PR (en castellano y en inglés).

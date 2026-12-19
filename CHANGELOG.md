@@ -2,6 +2,12 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## [1.2.0] — 2026-12-18
+- Omarchy with systemd-boot: the boot image is now rebuilt with `omarchy-boot-rebuild`. Plain `mkinitcpio -P` fails there because there are no presets. Limine still works.
+- The installer now warns on screen if the boot image could not be rebuilt.
+- Driver updated: `main` @ `6c8b5a5`, `legacy-mcu1` @ `7ae2a59` (2026-12-18). Firmware loading fixed for Linux 7.3, and no more runaway memory use when the firmware upload fails.
+- New adapter ID: Tenda U11 Pro, new revision (`2604:0024`).
+
 ## [1.1.0] — 2026-11-26
 - Project made for the community: architecture and maintenance guides, credits, AGENTS.md for AI assistants, code of conduct, issue forms and PR template (English and Spanish).
 - README in English by default (`README.md`) and Spanish in `README.es.md`. License summary in Spanish (`LICENSE`) and the official GPL text in `LICENSE.en`.

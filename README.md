@@ -148,7 +148,7 @@ It is as safe as the code it runs, and that code is short: read [`install.sh`](i
 <details>
 <summary>Will it break when I update the kernel or Omarchy?</summary>
 
-DKMS rebuilds the driver for every new kernel. A CI job checks every week that the driver builds with the newest kernels, `linux-omarchy` included, and another one flags new upstream changes. If Omarchy changes how it builds boot images, the installer detects `limine-mkinitcpio` and otherwise falls back to plain `mkinitcpio`. It also never waits on a hidden question: if something stalls for 45 minutes, it stops and tells you.
+DKMS rebuilds the driver for every new kernel. A CI job checks every week that the driver builds with the newest kernels, `linux-omarchy` included, and another one flags new upstream changes. If Omarchy changes how it builds boot images, the installer uses `omarchy-boot-rebuild` (systemd-boot or Limine), then `limine-mkinitcpio`, and otherwise falls back to plain `mkinitcpio`. It also never waits on a hidden question: if something stalls for 45 minutes, it stops and tells you.
 </details>
 
 <details>

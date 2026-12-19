@@ -148,7 +148,7 @@ Es tan seguro como el código que corre, y es corto: leelo antes en [`install.sh
 <details>
 <summary>¿Se rompe cuando actualizo el kernel u Omarchy?</summary>
 
-DKMS recompila el driver solo con cada kernel nuevo. Una CI revisa todas las semanas que el driver compile con los kernels más nuevos, incluido `linux-omarchy`, y otra avisa cuando upstream publica cambios. Si Omarchy cambia cómo arma el arranque, el instalador detecta `limine-mkinitcpio`; si no lo encuentra, usa `mkinitcpio` normal. Además nunca espera una respuesta oculta: si algo se traba 45 minutos, corta y te avisa.
+DKMS recompila el driver solo con cada kernel nuevo. Una CI revisa todas las semanas que el driver compile con los kernels más nuevos, incluido `linux-omarchy`, y otra avisa cuando upstream publica cambios. Si Omarchy cambia cómo arma el arranque, el instalador usa `omarchy-boot-rebuild` (systemd-boot o Limine) o `limine-mkinitcpio`; si no encuentra ninguno, usa `mkinitcpio` normal. Además nunca espera una respuesta oculta: si algo se traba 45 minutos, corta y te avisa.
 </details>
 
 <details>

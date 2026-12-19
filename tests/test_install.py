@@ -113,7 +113,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_wifi_mode_ids(self):
         for vid, pid in [("a69c", "8d80"), ("a69c", "8d81"), ("368b", "8d91"),
-                         ("2604", "001f"), ("3625", "0110"), ("2357", "014e")]:
+                         ("2604", "001f"), ("2604", "0024"), ("3625", "0110"), ("2357", "014e")]:
             with self.subTest(id=f"{vid}:{pid}"):
                 sysfs = FakeSysfs(self.tmp / f"sys-{vid}-{pid}")
                 sysfs.usb("1-1", vid, pid)
@@ -162,7 +162,7 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(self.out("parse_mcu_id", stdin=log), expected)
 
     # ---------------------------------------------------------- mkinitcpio shim
-    def make_shim(self, tools):
+    def make_shim(self, tools, backend=""):
         shim = self.tmp / "shim"
         bin_dir = self.tmp / "bin"
         shim.mkdir()
@@ -173,6 +173,10 @@ class InstallerTests(unittest.TestCase):
             # Records its args; fails if stdin could block (terminal or data).
             tool.write_text("#!/bin/sh\n[ -t 0 ] && exit 9\nread -r x && exit 8\n"
                             f'echo "{name} $*" >> {shlex.quote(str(calls))}\n')
+            tool.chmod(0o755)
+        if backend:
+            tool = bin_dir / "omarchy-boot-backend"
+            tool.write_text(f"#!/bin/sh\n[ \"$1\" = --managed ] && printf '{backend}\\n'\n")
             tool.chmod(0o755)
         real = bin_dir / "real-mkinitcpio"
         real.write_text(f'#!/bin/sh\nread -r x && exit 8\necho "real-mkinitcpio $*" >> {shlex.quote(str(calls))}\n')
@@ -191,6 +195,30 @@ class InstallerTests(unittest.TestCase):
                              capture_output=True, env={"PATH": str(shim)})
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(calls.read_text().strip(), "limine-mkinitcpio")
+
+    def run_shim(self, tools, backend=""):
+        shim, calls, _ = self.make_shim(tools, backend)
+        run = subprocess.run([str(shim / "mkinitcpio"), "-P"], input="y\n", text=True,
+                             capture_output=True, env={"PATH": str(shim)})
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return calls.read_text().strip()
+
+    def test_shim_uses_omarchy_rebuild_on_systemd_boot(self):
+        self.assertEqual(self.run_shim(["omarchy-boot-rebuild"], "systemd-boot"), "omarchy-boot-rebuild")
+
+    def test_shim_prefers_omarchy_rebuild_over_limine(self):
+        # While Omarchy switches loaders it manages both; its tool rebuilds both.
+        self.assertEqual(self.run_shim(["omarchy-boot-rebuild", "limine-mkinitcpio"],
+                                       "limine\\nsystemd-boot"), "omarchy-boot-rebuild")
+
+    def test_shim_ignores_omarchy_rebuild_without_managed_backend(self):
+        self.assertEqual(self.run_shim(["omarchy-boot-rebuild"], "none"), "real-mkinitcpio -P")
+
+    def test_uninstall_uses_the_same_shim_logic(self):
+        def logic(name):
+            text = (REPO / name).read_text()
+            return text[text.index("if command -v omarchy-boot-rebuild"):text.index("exec limine-mkinitcpio")]
+        self.assertEqual(logic("install.sh"), logic("uninstall.sh"))
 
     def test_shim_passes_through_without_limine(self):
         shim, calls, env = self.make_shim([])

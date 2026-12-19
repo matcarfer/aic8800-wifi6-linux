@@ -63,10 +63,13 @@ plug in ──► 1111:1111 "88M80"  (USB mass storage, "WiFi Driver" disk with 
 
 ## The Omarchy / Limine fix
 
+Since December 2026 Omarchy boots with systemd-boot. It still has no mkinitcpio presets, so `mkinitcpio -P` fails with `No presets found`; the right tool is `omarchy-boot-rebuild`, which also covers Limine.
+
 On Limine UKI systems (Omarchy, some CachyOS installs), `mkinitcpio -P` finds no presets. Omarchy also ships `/usr/local/bin/mkinitcpio`, which then asks `Would you like to run 'limine-mkinitcpio' now? [Y/n]`. Upstream hides that output, so the installer looked frozen. This happened on the first test, for 20 minutes.
 
 `write_mkinitcpio_shim()` puts a `mkinitcpio` first in `PATH` while upstream runs:
-- if `limine-mkinitcpio` exists, it runs that with stdin from `/dev/null`;
+- if `omarchy-boot-rebuild` exists and `omarchy-boot-backend --managed` names systemd-boot or Limine, it runs that;
+- else, if `limine-mkinitcpio` exists, it runs that with stdin from `/dev/null`;
 - otherwise it passes through to `/usr/bin/mkinitcpio`;
 - the original `PATH` is baked into the shim, so it can never call itself.
 
@@ -88,7 +91,7 @@ The same fix was sent upstream: [#156](https://github.com/shenmintao/aic8800d80/
 | If this changes… | …this breaks | Where to look |
 |---|---|---|
 | A new kernel API | the driver build (CI `kernel-build` opens an issue) | report or fix upstream, then bump `REF_*` |
-| Omarchy drops Limine or renames `limine-mkinitcpio` | the initramfs step | `write_mkinitcpio_shim()` |
+| Omarchy renames `omarchy-boot-rebuild` or `omarchy-boot-backend` | the initramfs step | `write_mkinitcpio_shim()` |
 | Upstream renames `install.sh` or its `==>` / `DKMS module registered` messages | the spinner and the ✓ line | `run_upstream_quiet()`, `install_branch()` |
 | Upstream changes the `chip_mcu_id` log line | automatic branch choice | `parse_mcu_id()` plus its test |
 | A new adapter ID | detection | `STORAGE_IDS` / `WIFI_IDS` ([MAINTAINING.md](MAINTAINING.md#adding-an-adapter)) |

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Español**
 
+## [1.2.0] — 2026-12-18
+- Omarchy con systemd-boot: la imagen de arranque ahora se regenera con `omarchy-boot-rebuild`. `mkinitcpio -P` falla ahí porque no hay presets. Limine sigue andando.
+- El instalador ahora avisa en pantalla si no pudo regenerar la imagen de arranque.
+- Driver actualizado: `main` en `6c8b5a5` y `legacy-mcu1` en `7ae2a59` (2026-12-18). Arregla la carga de firmware en Linux 7.3 y el consumo descontrolado de memoria cuando falla esa carga.
+- ID nuevo: Tenda U11 Pro, revisión nueva (`2604:0024`).
+
 ## [1.1.0] — 2026-11-26
 - Proyecto pensado para la comunidad: guías de arquitectura y mantenimiento, créditos, AGENTS.md para asistentes de IA, código de conducta, formularios de issues y plantilla de PR (en castellano y en inglés).
 - README en inglés por defecto (`README.md`) y en castellano en `README.es.md`. Resumen de la licencia en castellano (`LICENSE`) y el texto oficial de la GPL en `LICENSE.en`.

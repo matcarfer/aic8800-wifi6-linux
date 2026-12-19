@@ -44,7 +44,7 @@ Casi siempre a partir de un issue `new-adapter` que trae `lsusb` de antes y de d
 
 Qué revisar después de una versión grande de Omarchy, o cuando alguien reporta un cuelgue o un problema de arranque:
 
-- [ ] ¿Sigue existiendo `limine-mkinitcpio`? (`command -v limine-mkinitcpio`)
+- [ ] ¿Siguen existiendo `omarchy-boot-rebuild` y `omarchy-boot-backend --managed`, y se comportan igual? En instalaciones viejas con Limine: ¿sigue `limine-mkinitcpio`?
 - [ ] ¿`/usr/local/bin/mkinitcpio` sigue envolviendo con una pregunta? Si cambió, ¿el shim la sigue evitando?
 - [ ] ¿El kernel sigue siendo `linux-omarchy`, con headers `linux-omarchy-headers`? (Upstream saca el nombre del paquete de headers de `/usr/lib/modules/$(uname -r)/pkgbase`.)
 - [ ] ¿El repo de paquetes de Omarchy sigue siendo `https://pkgs.omarchy.org/stable/$arch`, con la llave de firma `40DFB630FF42BCFFB047046CF0134EE680CAC571`? `kernel-build.yml` usa los dos.
@@ -76,4 +76,4 @@ Siempre en este orden, en los dos README y en `.github/FUNDING.yml`:
 | [#156](https://github.com/shenmintao/aic8800d80/pull/156) | Usar `limine-mkinitcpio` en sistemas con UKI de Limine (`main`) | abierto |
 | [#157](https://github.com/shenmintao/aic8800d80/pull/157) | El mismo arreglo para `legacy-mcu1` | abierto |
 
-Cuando los dos estén aceptados y fijados acá, se puede sacar `write_mkinitcpio_shim()` (el vigía queda).
+Estos PRs no cubren Omarchy con systemd-boot. `write_mkinitcpio_shim()` se puede sacar recién cuando upstream también resuelva eso (el vigía queda).
